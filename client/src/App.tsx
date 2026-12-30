@@ -13,6 +13,7 @@ import AnomalyDetection from "./pages/anomalyDetection";
 import IntrusionMonitoring from "./pages/intrusionMonitoring";
 import AlertManagement from "./pages/alertManagement";
 import AnalyticsDashboard from "./pages/analyticsDashboard";
+import AIDetection from "./pages/aiDetection";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -126,6 +127,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRoles={["Administrator", "Team Lead", "Security Analyst"]}>
               <AnalyticsDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ai-detection"
+          element={
+            <ProtectedRoute allowedRoles={["Administrator", "Team Lead", "Security Analyst"]}>
+              <AIDetection />
             </ProtectedRoute>
           }
         />

@@ -456,3 +456,83 @@ class AnalyticsOverviewResponse(BaseModel):
     period_comparison: AnalyticsPeriodComparison
     threat_intelligence: AnalyticsThreatIntelligence
     security_metrics: AnalyticsSecurityMetrics
+
+class AIModelRunRow(BaseModel):
+    id: int
+    model_name: str
+    model_type: str
+    dataset_name: str
+    sample_count: int
+    accuracy: float
+    precision_score: float
+    recall_score: float
+    f1_score: float
+    false_positive_rate: float
+    metrics_source: str = "SKLEARN_DB"
+    model_version: str = "local-v1"
+    artifact_path: str | None = None
+    status: str
+    trained_by: str
+    trained_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AIPredictionRow(BaseModel):
+    id: int
+    model_name: str
+    source_ip: str
+    target_ip: str
+    protocol: str
+    port: int
+    predicted_class: str
+    behavior_label: str
+    confidence_score: float
+    risk_score: int
+    severity: str
+    rationale: str | None = None
+    inference_source: str = "SKLEARN_MODEL"
+    model_version: str = "local-v1"
+    predicted_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AIBehaviorProfileItem(BaseModel):
+    ip_address: str
+    behavior_label: str
+    flow_count: int
+    avg_packet_size: float
+    syn_count: int
+    risk_score: int
+
+
+class AITrainRequest(BaseModel):
+    model_name: str = "Random Forest"
+    model_type: str = "Supervised"
+    dataset_name: str = "NetworkFlow (DB)"
+
+
+class AIPredictRequest(BaseModel):
+    source_ip: str
+    target_ip: str
+    protocol: str = "TCP"
+    port: int = 443
+    packet_length: int = 512
+    flag: str | None = None
+    model_name: str = "Random Forest"
+
+
+class AIDetectionOverviewResponse(BaseModel):
+    models: list[AIModelRunRow]
+    predictions: list[AIPredictionRow]
+    behaviors: list[AIBehaviorProfileItem]
+    total_models: int
+    total_predictions: int
+    avg_f1_score: float
+    critical_predictions: int
+    artifact_loaded: bool = False
+    active_model_version: str = "sklearn-db-v1"
+    available_artifacts: list[str] = []

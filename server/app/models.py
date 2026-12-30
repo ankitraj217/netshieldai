@@ -161,3 +161,43 @@ class SecurityAlert(Base):
     notification_channel = Column(String(64), default="SOC Console + Webhook")
     notification_sent = Column(Integer, default=1)  # 1 = dispatched, 0 = queued
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class AIModelRun(Base):
+    __tablename__ = "ai_model_runs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    model_name = Column(String(120), nullable=False)
+    model_type = Column(String(64), nullable=False)
+    dataset_name = Column(String(64), default="NetworkFlow (DB)")
+    sample_count = Column(Integer, default=0)
+    accuracy = Column(Float, default=0.0)
+    precision_score = Column(Float, default=0.0)
+    recall_score = Column(Float, default=0.0)
+    f1_score = Column(Float, default=0.0)
+    false_positive_rate = Column(Float, default=0.0)
+    metrics_source = Column(String(32), default="SKLEARN_DB")
+    model_version = Column(String(64), default="local-v1")
+    artifact_path = Column(String(255), nullable=True)
+    status = Column(String(32), default="READY")
+    trained_by = Column(String(120), default="SOC Engine")
+    trained_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class AIPredictionRecord(Base):
+    __tablename__ = "ai_prediction_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    model_name = Column(String(120), nullable=False)
+    source_ip = Column(String(64), nullable=False, index=True)
+    target_ip = Column(String(64), nullable=False)
+    protocol = Column(String(24), default="TCP")
+    port = Column(Integer, default=0)
+    predicted_class = Column(String(64), nullable=False)
+    behavior_label = Column(String(64), nullable=False)
+    confidence_score = Column(Float, default=0.0)
+    risk_score = Column(Integer, default=0)
+    severity = Column(String(24), default="Low")
+    rationale = Column(Text, nullable=True)
+    inference_source = Column(String(32), default="SKLEARN_MODEL")
+    model_version = Column(String(64), default="local-v1")
+    predicted_at = Column(DateTime, default=datetime.utcnow, index=True)

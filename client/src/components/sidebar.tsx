@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BarChart3,
   Bell,
+  Brain,
   Cpu,
   FileText,
   FolderKanban,
@@ -37,6 +38,12 @@ export default function Sidebar() {
     { link: "/intrusion-monitoring", label: "Intrusion Monitoring", icon: <AlertTriangle size={19} /> },
     { link: "/alert-management", label: "Alert Management", icon: <Bell size={19} /> },
     { link: "/analytics-dashboard", label: "Analytics Dashboard", icon: <BarChart3 size={19} /> },
+    {
+      link: "/ai-detection",
+      label: "AI Detection",
+      icon: <Brain size={19} />,
+      roles: ["Administrator", "Team Lead", "Security Analyst"],
+    },
     {
       link: "/users",
       label: "User Administration",
