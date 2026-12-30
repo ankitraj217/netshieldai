@@ -281,14 +281,14 @@ export default function IntrusionMonitoring() {
                                 Common Intrusion Metrics (Bar Chart)
                             </h2>
                             <div className="flex items-center gap-4 text-xs font-mono">
-                                <span className="flex items-center gap-1.5 text-[#22D3EE]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Prob / Watch
+                                <span className="flex items-center gap-1.5 text-primary">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Prob / Watch
                                 </span>
-                                <span className="flex items-center gap-1.5 text-[#F59E0B]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> Elevated
+                                <span className="flex items-center gap-1.5 text-warning">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-warning" /> Elevated
                                 </span>
-                                <span className="flex items-center gap-1.5 text-[#F43F5E]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" /> Critical
+                                <span className="flex items-center gap-1.5 text-danger">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-danger" /> Critical
                                 </span>
                             </div>
                         </div>
@@ -423,16 +423,16 @@ export default function IntrusionMonitoring() {
                                 aria-selected={isActive}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={`flex items-center gap-2 px-4 py-3 text-xs font-mono font-semibold border-b-2 transition-all whitespace-nowrap cursor-pointer ${isActive
-                                        ? "border-primary text-primary bg-surface/80 rounded-t-lg"
-                                        : "border-transparent text-muted hover:text-text-h hover:bg-surface/40 rounded-t-lg"
+                                    ? "border-primary text-primary bg-surface/80 rounded-t-lg"
+                                    : "border-transparent text-muted hover:text-text-h hover:bg-surface/40 rounded-t-lg"
                                     }`}
                             >
                                 <span className={isActive ? "text-primary" : "text-muted"}>{tab.icon}</span>
                                 <span>{tab.label}</span>
                                 <span
                                     className={`px-1.5 py-0.5 rounded text-[10px] ${isActive
-                                            ? "bg-primary/15 text-primary"
-                                            : "bg-background text-muted border border-border"
+                                        ? "bg-primary/15 text-primary"
+                                        : "bg-background text-muted border border-border"
                                         }`}
                                 >
                                     {tab.count}
@@ -646,8 +646,8 @@ export default function IntrusionMonitoring() {
                                 <h2 className="text-base font-heading font-semibold text-text-h">
                                     Attack Vector Probability Trend
                                 </h2>
-                                <span className="flex items-center gap-1.5 text-xs font-mono text-[#22D3EE]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Avg Probability %
+                                <span className="flex items-center gap-1.5 text-xs font-mono text-primary">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Avg Probability %
                                 </span>
                             </div>
 

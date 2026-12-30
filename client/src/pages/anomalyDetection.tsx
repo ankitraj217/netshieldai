@@ -178,6 +178,12 @@ export default function AnomalyDetection() {
     return "bg-success/15 text-success border border-success/30";
   };
 
+  const reportStatusBadge = (status: string) => {
+    if (status === "ACTION_TAKEN") return "bg-success/15 text-success border border-success/30";
+    if (status === "DISMISSED") return "bg-primary/15 text-primary border border-primary/30";
+    return "bg-warning/15 text-warning border border-warning/30";
+  };
+
   const behaviors = data?.behaviors || [];
   const suspiciousDetections = data?.suspicious_detections || [];
   const regularPatterns = data?.regular_patterns || [];
@@ -202,7 +208,7 @@ export default function AnomalyDetection() {
   const newIpCount = suspiciousDetections.filter((s) => s.is_new_ip).length;
   const clearanceViolationCount = suspiciousDetections.filter((s) => s.unauthorized_clearance).length;
 
-  // Common Anomaly Metrics (SVG Bar Chart matching screenshot aesthetic)
+  // Common Anomaly Metrics (SVG Bar Chart)
   const commonBarItems = [
     {
       name: "Risk Score",
@@ -299,6 +305,10 @@ export default function AnomalyDetection() {
     { label: "Risk Assessed", count: riskAssessedCount, hex: "#F59E0B", textClass: "text-warning" },
     { label: "Mistake", count: mistakeCount, hex: "#10B981", textClass: "text-success" },
   ];
+  const classPieTotal = Math.max(
+    classPieSlices.reduce((sum, s) => sum + s.count, 0),
+    1
+  );
   let classPieOffset = 0;
 
   const tabs: {
@@ -323,7 +333,7 @@ export default function AnomalyDetection() {
       },
     ];
 
-  // SVG bar chart geometry matching the reference card
+  // SVG bar chart geometry
   const barSvgW = 560;
   const barSvgH = 185;
   const barTop = 22;
@@ -359,21 +369,20 @@ export default function AnomalyDetection() {
 
         {/* SIDE-BY-SIDE: COMMON ANOMALY METRICS (BAR CHART) + THREAT & BASELINE SPLIT (PIE) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left 7 Cols: Common Anomaly Metrics (Bar Chart styled like Threat Trend card) */}
           <div className="lg:col-span-7 bg-[#0B1220] border border-[#1E293B] rounded-2xl p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-heading font-semibold text-text-h">
                 Common Anomaly Metrics (Bar Chart)
               </h2>
               <div className="flex items-center gap-4 text-xs font-mono">
-                <span className="flex items-center gap-1.5 text-[#22D3EE]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Risk / Baseline
+                <span className="flex items-center gap-1.5 text-primary">
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Risk / Baseline
                 </span>
-                <span className="flex items-center gap-1.5 text-[#F59E0B]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> Suspicious
+                <span className="flex items-center gap-1.5 text-warning">
+                  <span className="w-2.5 h-2.5 rounded-full bg-warning" /> Suspicious
                 </span>
-                <span className="flex items-center gap-1.5 text-[#F43F5E]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" /> Dangerous
+                <span className="flex items-center gap-1.5 text-danger">
+                  <span className="w-2.5 h-2.5 rounded-full bg-danger" /> Dangerous
                 </span>
               </div>
             </div>
@@ -403,14 +412,7 @@ export default function AnomalyDetection() {
 
                 return (
                   <g key={item.name}>
-                    <rect
-                      x={xPos}
-                      y={yPos}
-                      width={bWidth}
-                      height={hPx}
-                      rx="4"
-                      fill={item.hex}
-                    >
+                    <rect x={xPos} y={yPos} width={bWidth} height={hPx} rx="4" fill={item.hex}>
                       <title>{`${item.name}: ${item.valueText}`}</title>
                     </rect>
                     <text
@@ -439,7 +441,6 @@ export default function AnomalyDetection() {
             </svg>
           </div>
 
-          {/* Right 5 Cols: Threat & Baseline Split (Pie) side by side */}
           <div className="lg:col-span-5 bg-[#0B1220] border border-[#1E293B] rounded-2xl p-6 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-heading font-semibold text-text-h">
@@ -786,13 +787,13 @@ export default function AnomalyDetection() {
                     type="text"
                     value={reportClearance}
                     onChange={(e) => setReportClearance(e.target.value)}
-                    placeholder="Clearance / Access Context"
+                    placeholder="Clearance Violation"
                     className="bg-surface border border-border rounded-lg px-3 py-2 text-xs text-text-h outline-none focus:border-primary"
                   />
                   <select
                     value={reportSeverity}
                     onChange={(e) => setReportSeverity(e.target.value)}
-                    className="bg-surface border border-border rounded-lg px-3 py-2 text-xs text-text-h outline-none focus:border-primary cursor-pointer"
+                    className="bg-surface border border-border rounded-lg px-3 py-2 text-xs text-text-h outline-none focus:border-primary"
                   >
                     <option value="Critical">Critical</option>
                     <option value="High">High</option>
@@ -806,306 +807,127 @@ export default function AnomalyDetection() {
                     required
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
-                    placeholder="Reason (new IP, unauthorized access above security clearance, anomalous burst)..."
+                    placeholder="Escalation reason / observed anomaly details..."
                     className="flex-1 bg-surface border border-border rounded-lg px-3 py-2 text-xs text-text-h outline-none focus:border-primary"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-lg bg-primary text-background font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-primary/90 transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-primary text-background font-semibold text-xs flex items-center justify-center gap-2 hover:opacity-90 cursor-pointer"
                   >
-                    <Send size={14} /> Report to Team Lead
+                    <Send size={14} /> Submit Report
                   </button>
                 </div>
               </form>
 
-              {reports.length > 0 && (
-                <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-background">
-                  {reports.map((rep) => (
-                    <div
-                      key={rep.id}
-                      className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs font-mono"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-text-h font-bold">#{rep.id}</span>
-                          <span className="text-primary font-semibold">
-                            {rep.source_ip} → {rep.destination_ip}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-surface border border-border text-muted">
-                            {rep.severity}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded font-bold ${rep.status === "ACTION_TAKEN"
-                              ? "bg-success/15 text-success"
-                              : rep.status === "DISMISSED"
-                                ? "bg-muted/20 text-muted"
-                                : "bg-warning/15 text-warning"
-                              }`}
-                          >
-                            {rep.status}
-                          </span>
-                        </div>
-                        <p className="text-text-h font-sans">{rep.reason}</p>
-                        <p className="text-muted">
-                          Clearance: {rep.clearance_violation} • By {rep.reported_by_name || "Analyst"}
-                        </p>
-                      </div>
-
-                      {isLeadOrAdmin && rep.status === "PENDING_LEAD_REVIEW" && (
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            onClick={() => handleLeadDecision(rep.id, "ACTION_TAKEN")}
-                            className="px-3 py-1.5 rounded-lg bg-success/15 text-success border border-success/30 font-semibold flex items-center gap-1 hover:bg-success/25 transition-colors cursor-pointer"
-                          >
-                            <CheckCircle2 size={14} /> Take Action
-                          </button>
-                          <button
-                            onClick={() => handleLeadDecision(rep.id, "DISMISSED")}
-                            className="px-3 py-1.5 rounded-lg bg-danger/15 text-danger border border-danger/30 font-semibold flex items-center gap-1 hover:bg-danger/25 transition-colors cursor-pointer"
-                          >
-                            <XCircle size={14} /> Dismiss
-                          </button>
-                        </div>
+              <div className="space-y-3">
+                <h3 className="text-sm font-heading font-semibold text-text-h">
+                  Escalated Reports ({reports.length})
+                </h3>
+                <div className="overflow-x-auto border border-border rounded-xl">
+                  <table className="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                      <tr className="bg-background border-b border-border text-[11px] text-muted uppercase">
+                        <th className="p-3">ID</th>
+                        <th className="p-3">Source → Target</th>
+                        <th className="p-3">Reason</th>
+                        <th className="p-3">Severity</th>
+                        <th className="p-3">Status</th>
+                        {isLeadOrAdmin && <th className="p-3">Lead Action</th>}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {reports.length > 0 ? (
+                        reports.map((rep) => (
+                          <tr key={rep.id} className="hover:bg-surface-hover">
+                            <td className="p-3 text-muted">#{rep.id}</td>
+                            <td className="p-3 text-primary">
+                              {rep.source_ip} → {rep.destination_ip}
+                            </td>
+                            <td className="p-3 font-sans text-text-h">{rep.reason}</td>
+                            <td className="p-3 text-warning">{rep.severity}</td>
+                            <td className="p-3">
+                              <span className={`px-2 py-0.5 rounded border text-[10px] ${reportStatusBadge(rep.status)}`}>
+                                {rep.status}
+                              </span>
+                            </td>
+                            {isLeadOrAdmin && (
+                              <td className="p-3">
+                                {rep.status === "PENDING_LEAD_REVIEW" ? (
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      onClick={() => handleLeadDecision(rep.id, "ACTION_TAKEN")}
+                                      className="px-2 py-1 rounded bg-success/15 text-success border border-success/30 flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <CheckCircle2 size={12} /> Act
+                                    </button>
+                                    <button
+                                      onClick={() => handleLeadDecision(rep.id, "DISMISSED")}
+                                      className="px-2 py-1 rounded bg-danger/15 text-danger border border-danger/30 flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <XCircle size={12} /> Dismiss
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-muted">{rep.lead_resolution_note || "Resolved"}</span>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={isLeadOrAdmin ? 6 : 5} className="p-6 text-center text-muted">
+                            No escalated reports yet.
+                          </td>
+                        </tr>
                       )}
-                    </div>
-                  ))}
+                    </tbody>
+                  </table>
                 </div>
-              )}
+              </div>
             </section>
           </div>
         )}
 
-        {/* TAB 3: PATTERN RECOGNITION (Trend Line Chart + Regular IPs & Packet Transfers Table) */}
+        {/* TAB 3: PATTERN RECOGNITION */}
         {activeTab === "patterns" && (
           <div className="space-y-6">
-            {(() => {
-              const srcSeries = regularPatterns.filter((p) => p.role === "Regular Source IP").slice(0, 4);
-              const dstSeries = regularPatterns
-                .filter((p) => p.role === "Regular Destination IP")
-                .slice(0, 4);
-              const flowSeries = regularPatterns
-                .filter((p) => p.role === "Recurring Packet Transfer")
-                .slice(0, 4);
-
-              const pointCount = Math.max(
-                srcSeries.length,
-                dstSeries.length,
-                flowSeries.length,
-                1
-              );
-
-              const allFreqs = [
-                ...srcSeries.map((p) => p.frequency),
-                ...dstSeries.map((p) => p.frequency),
-                ...flowSeries.map((p) => p.frequency),
-                1,
-              ];
-              const maxFreq = Math.max(...allFreqs, 1);
-
-              const trendW = 640;
-              const trendH = 195;
-              const padLeft = 48;
-              const padRight = 36;
-              const padTop = 24;
-              const padBottom = 154;
-              const plotW = trendW - padLeft - padRight;
-              const plotH = padBottom - padTop;
-
-              const buildPoints = (items: RegularPatternItem[]) =>
-                items.map((item, idx) => {
-                  const x =
-                    pointCount === 1
-                      ? padLeft + plotW / 2
-                      : padLeft + (idx / (pointCount - 1)) * plotW;
-                  const ratio = item.frequency / maxFreq;
-                  const y = padBottom - ratio * plotH;
-                  return { x, y, label: item.ip_address, freq: item.frequency };
-                });
-
-              const srcPts = buildPoints(srcSeries);
-              const dstPts = buildPoints(dstSeries);
-              const flowPts = buildPoints(flowSeries);
-
-              const toPolyline = (pts: { x: number; y: number }[]) =>
-                pts.map((p) => `${p.x},${p.y}`).join(" ");
-
-              const xAxisLabels = Array.from({ length: pointCount }, (_, idx) => {
-                const candidate =
-                  flowSeries[idx]?.ip_address ||
-                  srcSeries[idx]?.ip_address ||
-                  `Baseline ${idx + 1}`;
-                return candidate.length > 18 ? `${candidate.slice(0, 17)}…` : candidate;
-              });
-
-              return (
-                <section className="bg-[#0B1220] border border-[#1E293B] rounded-2xl p-6 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-base font-heading font-semibold text-text-h">
-                      Regular Transfer Frequency Trend
-                    </h2>
-
-                    <div className="flex flex-wrap items-center gap-5 text-xs font-mono">
-                      <span className="flex items-center gap-1.5 text-[#22D3EE]">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Source IP
-                      </span>
-                      <span className="flex items-center gap-1.5 text-[#F59E0B]">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> Destination IP
-                      </span>
-                      <span className="flex items-center gap-1.5 text-[#F43F5E]">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" /> Packet Transfer
-                      </span>
-                    </div>
-                  </div>
-
-                  <svg viewBox={`0 0 ${trendW} ${trendH}`} className="w-full h-48">
-                    {[0, 0.5, 1].map((tick, i) => {
-                      const yLine = padBottom - tick * plotH;
-                      const tickVal = Math.round(tick * maxFreq);
-                      return (
-                        <g key={i}>
-                          <line
-                            x1={padLeft}
-                            y1={yLine}
-                            x2={trendW - padRight}
-                            y2={yLine}
-                            stroke="#1E293B"
-                            strokeDasharray="3 3"
-                            strokeWidth="1"
-                          />
-                          <text
-                            x={padLeft - 8}
-                            y={yLine + 3}
-                            textAnchor="end"
-                            fill="#64748B"
-                            fontSize="9.5"
-                            fontFamily="JetBrains Mono, monospace"
-                          >
-                            {tickVal}x
-                          </text>
-                        </g>
-                      );
-                    })}
-
-                    {srcPts.length > 1 && (
-                      <polyline
-                        fill="none"
-                        stroke="#22D3EE"
-                        strokeWidth="2.5"
-                        strokeLinejoin="round"
-                        strokeLinecap="round"
-                        points={toPolyline(srcPts)}
-                      />
-                    )}
-                    {dstPts.length > 1 && (
-                      <polyline
-                        fill="none"
-                        stroke="#F59E0B"
-                        strokeWidth="2.5"
-                        strokeLinejoin="round"
-                        strokeLinecap="round"
-                        points={toPolyline(dstPts)}
-                      />
-                    )}
-                    {flowPts.length > 1 && (
-                      <polyline
-                        fill="none"
-                        stroke="#F43F5E"
-                        strokeWidth="2.5"
-                        strokeLinejoin="round"
-                        strokeLinecap="round"
-                        points={toPolyline(flowPts)}
-                      />
-                    )}
-
-                    {[
-                      { pts: srcPts, color: "#22D3EE", role: "Source IP" },
-                      { pts: dstPts, color: "#F59E0B", role: "Destination IP" },
-                      { pts: flowPts, color: "#F43F5E", role: "Packet Transfer" },
-                    ].map((series) =>
-                      series.pts.map((pt, i) => (
-                        <circle
-                          key={`${series.role}-${i}`}
-                          cx={pt.x}
-                          cy={pt.y}
-                          r="3.5"
-                          fill={series.color}
-                        >
-                          <title>{`${series.role} (${pt.label}): ${pt.freq} transfers`}</title>
-                        </circle>
-                      ))
-                    )}
-
-                    {xAxisLabels.map((lbl, idx) => {
-                      const xPos =
-                        pointCount === 1
-                          ? padLeft + plotW / 2
-                          : padLeft + (idx / (pointCount - 1)) * plotW;
-                      return (
-                        <text
-                          key={idx}
-                          x={xPos}
-                          y={trendH - 10}
-                          textAnchor="middle"
-                          fill="#64748B"
-                          fontSize="9.5"
-                          fontFamily="JetBrains Mono, monospace"
-                        >
-                          {lbl}
-                        </text>
-                      );
-                    })}
-                  </svg>
-                </section>
-              );
-            })()}
-
-            <section className="bg-surface border border-border rounded-xl overflow-hidden">
-              <div className="p-5 border-b border-border flex items-center justify-between">
+            <section className="bg-surface border border-border rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
                 <h2 className="text-base font-heading font-semibold text-text-h">
-                  Regular IPs & Packet Transfers Table
+                  Baseline Pattern Frequency
                 </h2>
                 <span className="text-xs font-mono text-muted">{regularPatterns.length} baselines</span>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-background border-b border-border text-[11px] font-mono text-muted uppercase">
-                      <th className="p-3.5">Pattern Role</th>
-                      <th className="p-3.5">IP / Flow</th>
-                      <th className="p-3.5">Proto / Port</th>
-                      <th className="p-3.5">Frequency</th>
-                      <th className="p-3.5">Avg Payload</th>
-                      <th className="p-3.5">Cadence</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border text-xs font-mono">
-                    {regularPatterns.length > 0 ? (
-                      regularPatterns.map((pat) => (
-                        <tr key={pat.pattern_key} className="hover:bg-surface-hover transition-colors">
-                          <td className="p-3.5">
-                            <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-semibold">
-                              {pat.role}
-                            </span>
-                          </td>
-                          <td className="p-3.5 text-text-h font-semibold">{pat.ip_address}</td>
-                          <td className="p-3.5 text-text">
-                            {pat.protocol}:{pat.port}
-                          </td>
-                          <td className="p-3.5 text-success font-bold">{pat.frequency}x</td>
-                          <td className="p-3.5 text-muted">{pat.avg_bytes} B</td>
-                          <td className="p-3.5 text-text font-sans">{pat.cadence}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={6} className="p-6 text-center text-muted">
-                          No regular traffic patterns detected yet.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs font-mono">
+                {topPatterns.length > 0 ? (
+                  topPatterns.map((pat) => {
+                    const pct = Math.max(8, Math.round((pat.frequency / maxPatternFreq) * 100));
+                    return (
+                      <div
+                        key={pat.pattern_key}
+                        className="bg-background border border-border rounded-lg p-3.5 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-primary font-bold truncate">
+                            {pat.ip_address} ({pat.protocol}:{pat.port})
+                          </span>
+                          <span className="text-success font-bold">{pat.frequency} hits</span>
+                        </div>
+                        <div className="w-full h-2 bg-surface rounded-full overflow-hidden">
+                          <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                        <div className="flex justify-between text-[11px] text-muted">
+                          <span>{pat.role}</span>
+                          <span>{pat.cadence} • ~{pat.avg_bytes} B</span>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-muted col-span-2">No recurring traffic baselines detected yet.</p>
+                )}
               </div>
             </section>
           </div>
@@ -1114,106 +936,106 @@ export default function AnomalyDetection() {
         {/* TAB 4: ANOMALY CLASSIFICATION */}
         {activeTab === "classification" && (
           <div className="space-y-6">
-            <section className="bg-surface border border-border rounded-xl p-6">
-              <h2 className="text-base font-heading font-semibold text-text-h mb-4">
-                Classification Split (Pie Chart)
-              </h2>
+            <section className="bg-surface border border-border rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                <svg width="128" height="128" viewBox="0 0 112 112" className="-rotate-90">
+                  <circle cx="56" cy="56" r={pieRadius} fill="transparent" stroke="#1E293B" strokeWidth="15" />
+                  {classPieSlices.map((sl) => {
+                    const segLen = (sl.count / classPieTotal) * pieCircumference;
+                    const dashArray = `${segLen} ${pieCircumference}`;
+                    const dashOffset = -classPieOffset;
+                    classPieOffset += segLen;
+                    return (
+                      <circle
+                        key={sl.label}
+                        cx="56"
+                        cy="56"
+                        r={pieRadius}
+                        fill="transparent"
+                        stroke={sl.hex}
+                        strokeWidth="15"
+                        strokeDasharray={dashArray}
+                        strokeDashoffset={dashOffset}
+                      />
+                    );
+                  })}
+                </svg>
+                <div className="absolute text-center font-mono">
+                  <p className="text-base font-bold text-text-h">{allClassifications.length}</p>
+                  <p className="text-[10px] text-muted">Flows</p>
+                </div>
+              </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-8">
-                <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                  <svg width="112" height="112" viewBox="0 0 112 112" className="-rotate-90">
-                    <circle cx="56" cy="56" r={pieRadius} fill="transparent" stroke="#1E293B" strokeWidth="15" />
-                    {classPieSlices.map((sl) => {
-                      const segLen = (sl.count / totalClassified) * pieCircumference;
-                      const dashArray = `${segLen} ${pieCircumference}`;
-                      const dashOffset = -classPieOffset;
-                      classPieOffset += segLen;
-                      return (
-                        <circle
-                          key={sl.label}
-                          cx="56"
-                          cy="56"
-                          r={pieRadius}
-                          fill="transparent"
-                          stroke={sl.hex}
-                          strokeWidth="15"
-                          strokeDasharray={dashArray}
-                          strokeDashoffset={dashOffset}
-                        />
-                      );
-                    })}
-                  </svg>
-                  <div className="absolute text-center font-mono">
-                    <p className="text-sm font-bold text-text-h">{allClassifications.length}</p>
-                    <p className="text-[10px] text-muted">Total</p>
+              <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4 w-full font-mono text-xs">
+                {classPieSlices.map((sl) => (
+                  <div key={sl.label} className="bg-background border border-border rounded-lg p-4">
+                    <p className="text-muted">{sl.label}</p>
+                    <p className={`text-xl font-bold mt-1 ${sl.textClass}`}>{sl.count}</p>
                   </div>
-                </div>
-
-                <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-                  {classPieSlices.map((sl) => (
-                    <div key={sl.label} className="bg-background border border-border rounded-lg p-4">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full inline-block"
-                          style={{ backgroundColor: sl.hex }}
-                        />
-                        <span className="text-text-h font-semibold">{sl.label}</span>
-                      </div>
-                      <p className="text-xl font-bold text-text-h mt-2">{sl.count}</p>
-                      <p className="text-muted">
-                        {Math.round((sl.count / totalClassified) * 100)}%
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
             </section>
 
             <section className="bg-surface border border-border rounded-xl overflow-hidden">
-              <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-base font-heading font-semibold text-text-h">
-                  Classified Events & Risk Assessment
+                  Classified Anomalies
                 </h2>
-
-                <select
-                  value={classFilter}
-                  onChange={(e) => setClassFilter(e.target.value)}
-                  className="bg-background border border-border rounded-lg px-3 py-1.5 text-xs font-mono text-text-h outline-none focus:border-primary cursor-pointer self-start sm:self-auto"
-                >
-                  <option value="ALL">All Classifications</option>
-                  <option value="DANGEROUS">Dangerous</option>
-                  <option value="RISK_ASSESSED">Risk Assessed</option>
-                  <option value="MISTAKE">Mistake</option>
-                </select>
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  {["ALL", "DANGEROUS", "RISK_ASSESSED", "MISTAKE"].map((flt) => (
+                    <button
+                      key={flt}
+                      onClick={() => setClassFilter(flt)}
+                      className={`px-3 py-1.5 rounded-lg border cursor-pointer ${classFilter === flt
+                        ? "bg-primary/15 text-primary border-primary/40 font-bold"
+                        : "bg-background text-muted border-border hover:text-text-h"
+                        }`}
+                    >
+                      {flt}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="divide-y divide-border">
-                {filteredClassifications.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap font-mono">
-                        <span
-                          className={`px-2.5 py-0.5 rounded font-bold ${classificationBadge(
-                            item.classification
-                          )}`}
-                        >
-                          {item.classification}
-                        </span>
-                        <span className="text-text-h font-semibold">
-                          {item.source_ip} → {item.destination_ip} ({item.protocol}:
-                          {item.destination_port})
-                        </span>
-                        <span className="text-muted">
-                          Risk: {item.risk_level} ({item.risk_score}/100)
-                        </span>
-                      </div>
-                      <p className="text-muted">{item.rationale}</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs font-mono">
+                  <thead>
+                    <tr className="bg-background border-b border-border text-[11px] text-muted uppercase">
+                      <th className="p-3.5">Flow</th>
+                      <th className="p-3.5">Classification</th>
+                      <th className="p-3.5">Risk</th>
+                      <th className="p-3.5">Rationale</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {filteredClassifications.length > 0 ? (
+                      filteredClassifications.map((row) => (
+                        <tr key={row.id} className="hover:bg-surface-hover">
+                          <td className="p-3.5 text-primary">
+                            {row.source_ip} → {row.destination_ip}:{row.destination_port}
+                          </td>
+                          <td className="p-3.5">
+                            <span
+                              className={`px-2 py-0.5 rounded border text-[10px] font-bold ${classificationBadge(
+                                row.classification
+                              )}`}
+                            >
+                              {row.classification}
+                            </span>
+                          </td>
+                          <td className="p-3.5 font-bold text-text-h">{row.risk_score}/100</td>
+                          <td className="p-3.5 font-sans text-muted">{row.rationale}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="p-6 text-center text-muted">
+                          No anomalies match the selected filter.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </section>
           </div>

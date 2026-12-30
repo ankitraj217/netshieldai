@@ -678,7 +678,7 @@ export default function AIDetection() {
                                                             {m.metrics_source}
                                                         </span>
                                                     </td>
-                                                    <td className="p-3.5 min-w-[130px]">
+                                                    <td className="p-3.5 min-w-32.5">
                                                         <div className="flex items-center gap-2">
                                                             <div className="flex-1 h-2 rounded-full bg-background overflow-hidden">
                                                                 <div
@@ -834,7 +834,7 @@ export default function AIDetection() {
                                         <td className="p-3.5 tabular-nums">{b.flow_count}</td>
                                         <td className="p-3.5 tabular-nums">{b.avg_packet_size} B</td>
                                         <td className="p-3.5 text-warning tabular-nums">{b.syn_count}</td>
-                                        <td className="p-3.5 min-w-[120px]">
+                                        <td className="p-3.5 min-w-30">
                                             <div className="flex items-center gap-2">
                                                 <div className="flex-1 h-2 rounded-full bg-background overflow-hidden">
                                                     <div

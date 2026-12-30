@@ -377,14 +377,14 @@ export default function AlertManagement() {
                                 Common Alert Metrics (Bar Chart)
                             </h2>
                             <div className="flex items-center gap-4 text-xs font-mono">
-                                <span className="flex items-center gap-1.5 text-[#F43F5E]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" /> Critical / P1
+                                <span className="flex items-center gap-1.5 text-danger">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-danger" /> Critical / P1
                                 </span>
-                                <span className="flex items-center gap-1.5 text-[#F59E0B]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> High
+                                <span className="flex items-center gap-1.5 text-warning">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-warning" /> High
                                 </span>
-                                <span className="flex items-center gap-1.5 text-[#22D3EE]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Med / Incidents
+                                <span className="flex items-center gap-1.5 text-primary">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Med / Incidents
                                 </span>
                             </div>
                         </div>
@@ -872,8 +872,8 @@ export default function AlertManagement() {
                                 <h2 className="text-base font-heading font-semibold text-text-h">
                                     Attack Trend Monitoring
                                 </h2>
-                                <span className="flex items-center gap-1.5 text-xs font-mono text-[#22D3EE]">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Avg Intrusion Probability %
+                                <span className="flex items-center gap-1.5 text-xs font-mono text-primary">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Avg Intrusion Probability %
                                 </span>
                             </div>
 

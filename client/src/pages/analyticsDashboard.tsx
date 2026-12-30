@@ -666,14 +666,14 @@ export default function AnalyticsDashboard() {
                                         Cross-Module Telemetry Metrics (Bar Chart)
                                     </h2>
                                     <div className="flex items-center gap-4 text-xs font-mono">
-                                        <span className="flex items-center gap-1.5 text-[#22D3EE]">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Flows / Pred
+                                        <span className="flex items-center gap-1.5 text-primary">
+                                            <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Flows / Pred
                                         </span>
-                                        <span className="flex items-center gap-1.5 text-[#F59E0B]">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> Flagged / Alerts
+                                        <span className="flex items-center gap-1.5 text-warning">
+                                            <span className="w-2.5 h-2.5 rounded-full bg-warning" /> Flagged / Alerts
                                         </span>
-                                        <span className="flex items-center gap-1.5 text-[#F43F5E]">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" /> Anomalies
+                                        <span className="flex items-center gap-1.5 text-danger">
+                                            <span className="w-2.5 h-2.5 rounded-full bg-danger" /> Anomalies
                                         </span>
                                     </div>
                                 </div>
@@ -946,8 +946,8 @@ export default function AnalyticsDashboard() {
                                         <h2 className="text-base font-heading font-semibold text-text-h">
                                             Traffic Volume Over Time (Bytes)
                                         </h2>
-                                        <span className="flex items-center gap-1.5 text-xs font-mono text-[#22D3EE]">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" /> Bytes per bucket
+                                        <span className="flex items-center gap-1.5 text-xs font-mono text-primary">
+                                            <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Bytes per bucket
                                         </span>
                                     </div>
                                     <MultiLineChart
@@ -969,9 +969,9 @@ export default function AnalyticsDashboard() {
                                                 Flow Volume vs. Anomaly Trend
                                             </h2>
                                             <div className="flex items-center gap-3 text-xs font-mono">
-                                                <span className="text-[#22D3EE]">Flows</span>
-                                                <span className="text-[#F59E0B]">Suspicious</span>
-                                                <span className="text-[#F43F5E]">Anomalies</span>
+                                                <span className="text-primary">Flows</span>
+                                                <span className="text-warning">Suspicious</span>
+                                                <span className="text-danger">Anomalies</span>
                                             </div>
                                         </div>
                                         <MultiLineChart
@@ -1480,9 +1480,9 @@ export default function AnalyticsDashboard() {
                                                 Attack Activity Over Time
                                             </h2>
                                             <div className="flex items-center gap-3 text-xs font-mono">
-                                                <span className="text-[#F43F5E]">Anomalies</span>
-                                                <span className="text-[#22D3EE]">Forecasts</span>
-                                                <span className="text-[#F59E0B]">Alerts</span>
+                                                <span className="text-danger">Anomalies</span>
+                                                <span className="text-primary">Forecasts</span>
+                                                <span className="text-warning">Alerts</span>
                                             </div>
                                         </div>
                                         <MultiLineChart
@@ -1514,8 +1514,8 @@ export default function AnalyticsDashboard() {
                                                 Normal vs Suspicious Traffic Trends
                                             </h2>
                                             <div className="flex items-center gap-3 text-xs font-mono">
-                                                <span className="text-[#22D3EE]">Total Flows</span>
-                                                <span className="text-[#F59E0B]">Suspicious Flows</span>
+                                                <span className="text-primary">Total Flows</span>
+                                                <span className="text-warning">Suspicious Flows</span>
                                             </div>
                                         </div>
                                         <MultiLineChart
@@ -1543,10 +1543,10 @@ export default function AnalyticsDashboard() {
                                             Threat Severity Trend
                                         </h2>
                                         <div className="flex items-center gap-3 text-xs font-mono">
-                                            <span className="text-[#F43F5E]">Critical</span>
-                                            <span className="text-[#F59E0B]">High</span>
-                                            <span className="text-[#22D3EE]">Medium</span>
-                                            <span className="text-[#10B981]">Low</span>
+                                            <span className="text-danger">Critical</span>
+                                            <span className="text-warning">High</span>
+                                            <span className="text-primary">Medium</span>
+                                            <span className="text-success">Low</span>
                                         </div>
                                     </div>
                                     <MultiLineChart
