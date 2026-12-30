@@ -61,5 +61,5 @@ app.include_router(ai_detection.router)
 def root():
     return {
         "status": "running",
-        "module": "Module 1 - User Management & RBAC",
+        "app": "NetSheild-AI API",
     }
