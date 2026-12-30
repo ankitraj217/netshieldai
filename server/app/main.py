@@ -1,27 +1,50 @@
+
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.database import engine
 from app.models import Base
-from app.api.routers import auth, audit_logs, teams, users, traffic, anomaly, intrusion, alerts, analytics, ai_detection
+from app.api.routers import (
+    auth,
+    audit_logs,
+    teams,
+    users,
+    traffic,
+    anomaly,
+    intrusion,
+    alerts,
+    analytics,
+    ai_detection,
+)
 
-# Create database tables automatically if not using external migrations
+# Create database tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="NetShield AI - Module 1: User Management API",
-    version="1.0.0"
+    title="NetShield AI - User Management API",
+    version="1.0.0",
 )
 
-# Enable CORS for React frontend development
+# CORS configuration
+cors_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "CORS_ORIGINS"
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Update to specific frontend origin in production
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Register Routers
+# Register routers
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(teams.router)
@@ -33,6 +56,10 @@ app.include_router(alerts.router)
 app.include_router(analytics.router)
 app.include_router(ai_detection.router)
 
+
 @app.get("/")
 def root():
-    return {"status": "running", "module": "Module 1 - User Management & RBAC"}
+    return {
+        "status": "running",
+        "module": "Module 1 - User Management & RBAC",
+    }
